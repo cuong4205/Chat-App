@@ -1,0 +1,25 @@
+{
+  // Format files automatically when saving
+  "editor.formatOnSave": true,
+
+  // Prefer Prettier as the default formatter (if installed). Falls back to any formatter available.
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+  // Run source-level fixers on save (ESLint, etc.). Keeps code tidy beyond formatting.
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "always",
+    "source.fixAll.eslint": "always"
+  },
+
+  // Ensure TypeScript files use Prettier as default if available
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  // Small niceties
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true
+}

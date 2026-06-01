@@ -1,0 +1,1 @@
+export declare const USER_SERVICE_CLIENT = "USER_SERVICE_CLIENT";

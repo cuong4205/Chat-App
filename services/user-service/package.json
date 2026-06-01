@@ -1,0 +1,12 @@
+{"name":"@chat/user-service","version":"1.0.0","private":true,
+
+"scripts":{
+    "build":"nest build",
+    "start:prod":"node dist/main",
+    "start":"nest start",
+    "lint": "eslint \"{services,libs,apps}/**/*.ts\" --fix",
+    "format": "prettier --write \"services/**/*.ts\"",
+    "dev":"nest start --watch"
+},
+
+"dependencies":{"@nestjs/common":"^10.3.0","@nestjs/core":"^10.3.0","@nestjs/microservices":"^10.3.0","@nestjs/platform-express":"^10.3.0","@nestjs/typeorm":"^10.0.2","@nestjs/config":"^3.2.0","@nestjs/swagger":"^7.3.0","@nestjs/terminus":"^10.2.3","typeorm":"^0.3.20","pg":"^8.11.3","kafkajs":"^2.2.4","bcryptjs":"^2.4.3","class-validator":"^0.14.1","class-transformer":"^0.5.1","reflect-metadata":"^0.1.14","rxjs":"^7.8.1","uuid":"^9.0.1"},"devDependencies":{"@nestjs/cli":"^10.3.2","@nestjs/schematics":"^10.1.1","@types/bcryptjs":"^2.4.6","@types/node":"^20.11.5","@types/uuid":"^9.0.8","typescript":"^5.3.3"}}

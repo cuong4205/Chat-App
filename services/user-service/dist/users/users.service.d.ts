@@ -1,0 +1,40 @@
+import { Repository } from 'typeorm';
+import { User } from './entities/user.entity';
+import { CreateUserDto, UpdateUserDto, SetRefreshTokenDto, UpdateStatusDto, SetPasswordResetTokenDto } from './dto/user.dto';
+import { KafkaProducerService } from '../kafka/kafka-producer.service';
+export declare class UsersService {
+    private readonly repo;
+    private readonly kafka;
+    private readonly logger;
+    constructor(repo: Repository<User>, kafka: KafkaProducerService);
+    create(dto: CreateUserDto): Promise<User>;
+    update(id: string, dto: UpdateUserDto): Promise<User>;
+    setRefreshToken(dto: SetRefreshTokenDto): Promise<void>;
+    updateStatus(dto: UpdateStatusDto): Promise<void>;
+    verifyEmail(token: string): Promise<User>;
+    setPasswordResetToken(dto: SetPasswordResetTokenDto): Promise<void>;
+    resetPassword(token: string, hashedPassword: string): Promise<User>;
+    findById(id: string): Promise<User>;
+    findByIdOrFail(id: string): Promise<User>;
+    findByEmail(email: string): Promise<{
+        id: string;
+        email: string;
+        username: string;
+        displayName: string;
+        password: string;
+        isEmailVerified: boolean;
+        emailVerificationToken: string;
+        passwordResetToken: string;
+        passwordResetExpiry: Date;
+        refreshTokenHash: string;
+        status: string;
+        lastSeen: Date;
+        avatarUrl: string;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
+    findByUsername(u: string): Promise<User>;
+    search(query: string, excludeUserId?: string): Promise<User[]>;
+    sanitize(user: User): any;
+    private assertExists;
+}
