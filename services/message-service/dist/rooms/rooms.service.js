@@ -30,6 +30,12 @@ let RoomsService = RoomsService_1 = class RoomsService {
         this.redis = redis;
         this.logger = new common_1.Logger(RoomsService_1.name);
     }
+    async getAllRoom() {
+        return await this.roomRepo
+            .createQueryBuilder('room')
+            .leftJoinAndSelect('room.members', 'member')
+            .getMany();
+    }
     async getOrCreateDirect(userId, targetUserId) {
         const ex = await this.roomRepo
             .createQueryBuilder('r')

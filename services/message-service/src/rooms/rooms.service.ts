@@ -23,6 +23,13 @@ export class RoomsService {
     private redis: RedisService,
   ) {}
 
+  async getAllRoom(): Promise<Room[]> {
+    return await this.roomRepo
+      .createQueryBuilder('room')
+      .leftJoinAndSelect('room.members', 'member')
+      .getMany();
+  }
+
   async getOrCreateDirect(userId: string, targetUserId: string): Promise<Room> {
     const ex = await this.roomRepo
       .createQueryBuilder('r')

@@ -54,7 +54,7 @@ let UsersKafkaController = UsersKafkaController_1 = class UsersKafkaController {
         await this.svc.setPasswordResetToken({ ...d, expiry: new Date(d.expiry) });
         return { success: true };
     }
-    async resetPw(d) {
+    async resetPassword(d) {
         return this.svc.sanitize(await this.svc.resetPassword(d.token, d.hashedPassword));
     }
     async onPwChanged(d) {
@@ -134,7 +134,7 @@ __decorate([
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
-], UsersKafkaController.prototype, "resetPw", null);
+], UsersKafkaController.prototype, "resetPassword", null);
 __decorate([
     (0, microservices_1.EventPattern)(kafka_topics_1.KAFKA_TOPICS.AUTH_PASSWORD_CHANGED),
     __param(0, (0, microservices_1.Payload)()),

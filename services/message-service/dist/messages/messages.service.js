@@ -54,7 +54,7 @@ let MessagesService = MessagesService_1 = class MessagesService {
             content: saved.content,
             createdAt: saved.createdAt.toISOString(),
         });
-        await this.notifyOfflineMembers(roomId, senderId, saved);
+        await this.notifyOfflineMembers(roomId, senderId, saved).catch(err => this.logger.error(`notifyOfflineMembers failed: ${err.message}`));
         return saved;
     }
     async getHistory(roomId, reqId, page = 1, limit = 50) {
@@ -69,7 +69,12 @@ let MessagesService = MessagesService_1 = class MessagesService {
             skip: (page - 1) * limit,
             take: limit,
         });
-        const result = { messages: messages.reverse(), total, page, pages: Math.ceil(total / limit) };
+        const result = {
+            messages: messages.reverse(),
+            total,
+            page,
+            pages: Math.ceil(total / limit),
+        };
         await this.redis.set(k, result, page === 1 ? 10 : 120);
         return result;
     }

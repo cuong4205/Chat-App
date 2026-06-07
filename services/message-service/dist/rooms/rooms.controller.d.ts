@@ -3,6 +3,7 @@ import { CreateDirectRoomDto, CreateGroupRoomDto, AddMemberDto } from './dto/roo
 export declare class RoomsController {
     private readonly svc;
     constructor(svc: RoomsService);
+    getAllRooms(): Promise<import("./entities/room.entity").Room[]>;
     getRooms(r: any): Promise<import("./entities/room.entity").Room[]>;
     getRoom(id: string, r: any): Promise<import("./entities/room.entity").Room>;
     createDirect(dto: CreateDirectRoomDto, r: any): Promise<import("./entities/room.entity").Room>;

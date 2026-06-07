@@ -9,6 +9,11 @@ import { CreateDirectRoomDto, CreateGroupRoomDto, AddMemberDto } from './dto/roo
 @Controller('rooms')
 export class RoomsController {
   constructor(private readonly svc: RoomsService) {}
+
+  @Get('all') getAllRooms() {
+    return this.svc.getAllRoom();
+  }
+
   @Get() getRooms(@Request() r: any) {
     return this.svc.getRoomsForUser(r.user.id);
   }

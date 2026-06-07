@@ -7,6 +7,7 @@ import { useSocket } from './hooks/useSocket';
 import { Sidebar } from './components/chat/Sidebar';
 import { ChatWindow } from './components/chat/ChatWindow';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
+import { ProfilePage } from './pages/ProfilePage';
 import { Spinner } from './components/ui';
 
 const SocketInit: React.FC = () => {
@@ -33,6 +34,12 @@ const ChatLayout: React.FC = () => {
 const AuthGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuthStore();
   if (user) return <Navigate to="/" replace />;
+  return <>{children}</>;
+};
+
+const PrivateRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user } = useAuthStore();
+  if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 };
 
@@ -94,6 +101,14 @@ export default function App() {
               <AuthGuard>
                 <RegisterPage />
               </AuthGuard>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <PrivateRoute>
+                <ProfilePage />
+              </PrivateRoute>
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />

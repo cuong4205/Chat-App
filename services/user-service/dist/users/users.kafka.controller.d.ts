@@ -35,7 +35,7 @@ declare class UsersKafkaController {
     setReset(d: any): Promise<{
         success: boolean;
     }>;
-    resetPw(d: any): Promise<any>;
+    resetPassword(d: any): Promise<any>;
     onPwChanged(d: any): Promise<void>;
     onSessionRevoked(d: any): Promise<void>;
 }

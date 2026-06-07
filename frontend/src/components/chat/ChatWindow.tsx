@@ -4,7 +4,13 @@ import { useChatStore } from '../../store/chat.store';
 import { useAuthStore } from '../../store/auth.store';
 import { MessageBubble } from './MessageBubble';
 import { Avatar, Spinner, Empty } from '../ui';
-import { sendMessage, sendTypingStart, sendTypingStop, sendMarkRead } from '../../hooks/useSocket';
+import {
+  sendMessage,
+  sendTypingStart,
+  sendTypingStop,
+  sendMarkRead,
+  sendDeleteMessage,
+} from '../../hooks/useSocket';
 import { getRoomName, getRoomAvatar } from '../../utils';
 
 export const ChatWindow: React.FC = () => {

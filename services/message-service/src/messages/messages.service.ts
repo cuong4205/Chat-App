@@ -59,7 +59,9 @@ export class MessagesService implements OnModuleInit {
       createdAt: saved.createdAt.toISOString(),
     });
 
-    await this.notifyOfflineMembers(roomId, senderId, saved);
+    await this.notifyOfflineMembers(roomId, senderId, saved).catch(err =>
+      this.logger.error(`notifyOfflineMembers failed: ${err.message}`),
+    );
 
     return saved;
   }
@@ -71,6 +73,7 @@ export class MessagesService implements OnModuleInit {
     limit = 50,
   ): Promise<PaginatedMessages> {
     await this.rooms.assertMember(roomId, reqId);
+
     const k = `messages:${roomId}:${page}:${limit}`;
     const c = await this.redis.get<PaginatedMessages>(k);
     if (c) return c;
@@ -81,7 +84,14 @@ export class MessagesService implements OnModuleInit {
       skip: (page - 1) * limit,
       take: limit,
     });
-    const result = { messages: messages.reverse(), total, page, pages: Math.ceil(total / limit) };
+
+    const result = {
+      messages: messages.reverse(),
+      total,
+      page,
+      pages: Math.ceil(total / limit),
+    };
+
     await this.redis.set(k, result, page === 1 ? 10 : 120);
     return result;
   }

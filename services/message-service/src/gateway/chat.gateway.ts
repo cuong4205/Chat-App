@@ -29,6 +29,7 @@ interface AuthSocket extends Socket {
 
 @WebSocketGateway({
   namespace: '/ws',
+  path: '/socket.io',
   cors: { origin: process.env.FRONTEND_URL || '*', credentials: true },
   transports: ['websocket', 'polling'],
 })
@@ -116,6 +117,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     this.assertAuth(c);
     const r = await this.msgs.delete(d.messageId, c.data.userId);
     this.server.to(`room:${r.roomId}`).emit('message:deleted', r);
+    console.log(`delete`);
     return { ok: true };
   }
 

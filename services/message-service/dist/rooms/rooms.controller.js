@@ -22,6 +22,9 @@ let RoomsController = class RoomsController {
     constructor(svc) {
         this.svc = svc;
     }
+    getAllRooms() {
+        return this.svc.getAllRoom();
+    }
     getRooms(r) {
         return this.svc.getRoomsForUser(r.user.id);
     }
@@ -42,6 +45,12 @@ let RoomsController = class RoomsController {
     }
 };
 exports.RoomsController = RoomsController;
+__decorate([
+    (0, common_1.Get)('all'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], RoomsController.prototype, "getAllRooms", null);
 __decorate([
     (0, common_1.Get)(),
     __param(0, (0, common_1.Request)()),

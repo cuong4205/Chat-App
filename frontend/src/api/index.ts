@@ -53,7 +53,7 @@ api.interceptors.response.use(
   },
 );
 
-function clearAuth() {
+export function clearAuth() {
   ['accessToken', 'refreshToken', 'userId'].forEach(k => localStorage.removeItem(k));
 }
 export default api;
@@ -75,12 +75,14 @@ export const authApi = {
 
   verifyEmail: (token: string) => api.get(`/auth/verify-email?token=${token}`).then(r => r.data),
 };
+
 export const usersApi = {
   search: (q: string) => api.get(`/user/search?q=${encodeURIComponent(q)}`).then(r => r.data),
   getById: (id: string) => api.get(`/user/${id}`).then(r => r.data),
   update: (data: { id: string; dto: { displayName: string; avatarUrl: string } }) =>
     api.put('/user/me', data).then(r => r.data),
 };
+
 export const roomsApi = {
   list: () => api.get('/rooms').then(r => r.data),
   get: (id: string) => api.get(`/rooms/${id}`).then(r => r.data),
@@ -88,7 +90,12 @@ export const roomsApi = {
     api.post('/rooms/direct', { targetUserId }).then(r => r.data),
   createGroup: (name: string, memberIds: string[]) =>
     api.post('/rooms/group', { name, memberIds }).then(r => r.data),
+  addMember: (roomId: string, userId: string) =>
+    api.post(`/rooms/${roomId}/members`, { userId }).then(r => r.data),
+  removeMember: (roomId: string, userId: string) =>
+    api.delete(`/rooms/${roomId}/members/${userId}`).then(r => r.data),
 };
+
 export const messagesApi = {
   history: (roomId: string, page = 1, limit = 50) =>
     api.get(`/messages?roomId=${roomId}&page=${page}&limit=${limit}`).then(r => r.data),

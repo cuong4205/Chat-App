@@ -69,6 +69,7 @@ let MessagesKafkaController = MessagesKafkaController_1 = class MessagesKafkaCon
         this.logger.debug(`[Event] message.sent msgId=${payload.messageId} roomId=${payload.roomId}`);
     }
     async onMessageDeleted(payload) {
+        console.log('Received message.deleted event:', payload);
         this.logger.debug(`[Event] message.deleted msgId=${payload.messageId}`);
     }
     async onMessageRead(payload) {

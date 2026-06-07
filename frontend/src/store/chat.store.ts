@@ -16,6 +16,7 @@ interface ChatState {
   typing: Record<string, TypingUser[]>;
   loadingRooms: boolean;
   loadingMsgs: boolean;
+
   loadRooms: () => Promise<void>;
   setActiveRoom: (id: string) => void;
   loadMessages: (roomId: string, page?: number) => Promise<void>;
@@ -28,6 +29,8 @@ interface ChatState {
   markRoomRead: (roomId: string, uid: string) => void;
   addRoom: (room: Room) => void;
   updateRoomLastMsg: (msg: Message) => void;
+  updateRoomMember: (userId: string, changes: any) => void;
+  removeMemberLocal: (roomId: string, userId: string) => void;
 }
 
 export const useChatStore = create<ChatState>((set, get) => ({
@@ -127,5 +130,22 @@ export const useChatStore = create<ChatState>((set, get) => ({
       rooms: s.rooms
         .map(r => (r.id === msg.roomId ? { ...r, lastMessage: msg, updatedAt: msg.createdAt } : r))
         .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()),
+    })),
+  updateRoomMember: (userId, changes) =>
+    set(s => ({
+      rooms: s.rooms.map(r => ({
+        ...r,
+        members: r.members.map(m =>
+          m.userId === userId ? { ...m, user: m.user ? { ...m.user, ...changes } : m.user } : m,
+        ),
+      })),
+    })),
+
+  // Instant UI update before server confirms — rollback via loadRooms() on error
+  removeMemberLocal: (roomId, userId) =>
+    set(s => ({
+      rooms: s.rooms.map(r =>
+        r.id === roomId ? { ...r, members: r.members.filter(m => m.userId !== userId) } : r,
+      ),
     })),
 }));

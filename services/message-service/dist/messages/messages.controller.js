@@ -31,6 +31,7 @@ let MessagesController = class MessagesController {
         return this.svc.getUnreadCount(r, req.user.id);
     }
     read(r, req) {
+        console.log(`Deleete`);
         return this.svc.markRead(r, req.user.id);
     }
     del(id, req) {

@@ -10,6 +10,7 @@ export declare class RoomsService {
     private redis;
     private readonly logger;
     constructor(roomRepo: Repository<Room>, memberRepo: Repository<RoomMember>, kafka: KafkaProducerService, redis: RedisService);
+    getAllRoom(): Promise<Room[]>;
     getOrCreateDirect(userId: string, targetUserId: string): Promise<Room>;
     createGroup(name: string, description: string | undefined, memberIds: string[], creatorId: string): Promise<Room>;
     getRoomsForUser(userId: string): Promise<Room[]>;

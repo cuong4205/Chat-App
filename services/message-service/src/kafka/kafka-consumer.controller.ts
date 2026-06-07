@@ -24,13 +24,6 @@ export class MessagesKafkaController {
     private readonly gateway: ChatGateway,
   ) {}
 
-  // ─── User profile changed ──────────────────────────────────────────────────
-
-  /**
-   * When a user's displayName or avatarUrl changes, any cached room list that
-   * includes that user is now stale.  We find all rooms they belong to and
-   * bust every member's room-list cache so the next sidebar load is fresh.
-   */
   @EventPattern(KAFKA_TOPICS.USER_UPDATED)
   async onUserUpdated(
     @Payload() payload: { userId: string; changes: Record<string, any>; updatedAt: string },
@@ -45,24 +38,16 @@ export class MessagesKafkaController {
     this.logger.debug(`[Event] user.updated → bust room caches for userId=${userId}`);
 
     try {
-      // Get all rooms this user is in and invalidate each member's cache
       const rooms = await this.roomsService.getRoomsForUser(userId);
       await Promise.all(rooms.map(r => this.roomsService.invalidateRoomCache(r.id)));
 
       // Broadcast the updated status/profile to all connected clients
-      // so sidebars and headers update in real time without a reload
       this.gateway.broadcastUserUpdated(userId, changes);
     } catch (err: any) {
       this.logger.error(`onUserUpdated failed: ${err.message}`);
     }
   }
 
-  // ─── Session revoked (logout / password change) ────────────────────────────
-
-  /**
-   * When auth-service revokes a session, disconnect the user's WebSocket
-   * so they can't keep chatting with an invalidated token.
-   */
   @EventPattern(KAFKA_TOPICS.AUTH_SESSION_REVOKED)
   async onSessionRevoked(
     @Payload()
@@ -82,13 +67,6 @@ export class MessagesKafkaController {
     this.gateway.disconnectUser(payload.userId, payload.reason);
   }
 
-  // ─── Room membership ────────────────────────────────────────────────────────
-
-  /**
-   * A new member was added to a group room.
-   * Make sure their active WebSocket connection joins the room channel
-   * so they immediately start receiving messages.
-   */
   @EventPattern(KAFKA_TOPICS.ROOM_MEMBER_JOINED)
   async onMemberJoined(@Payload() payload: { roomId: string; userId: string; joinedAt: string }) {
     this.logger.debug(
@@ -125,15 +103,6 @@ export class MessagesKafkaController {
     });
   }
 
-  // ─── Message events ────────────────────────────────────────────────────────
-
-  /**
-   * message.sent: emitted by messages.service after every DB save.
-   * In a single-instance setup the gateway already broadcasts inline.
-   * In multi-instance setups (2+ message-service containers) this consumer
-   * ensures the other instance also broadcasts to its connected clients
-   * via the Redis Socket.IO adapter — so this is the cross-instance safety net.
-   */
   @EventPattern(KAFKA_TOPICS.MESSAGE_SENT)
   async onMessageSent(
     @Payload()
@@ -150,19 +119,12 @@ export class MessagesKafkaController {
     // Nothing extra needed here unless Redis is down (fallback log only).
   }
 
-  /**
-   * message.deleted: broadcast deletion event to the room via WebSocket.
-   * The inline handler in gateway already does this for the originating instance;
-   * this Kafka consumer handles other instances in a multi-replica deploy.
-   */
   @EventPattern(KAFKA_TOPICS.MESSAGE_DELETED)
   async onMessageDeleted(
     @Payload() payload: { messageId: string; roomId: string; deletedBy: string; deletedAt: string },
   ) {
+    console.log('Received message.deleted event:', payload);
     this.logger.debug(`[Event] message.deleted msgId=${payload.messageId}`);
-    // Redis adapter handles cross-instance broadcasting; no extra action needed.
-    // If you remove Redis, uncomment the line below:
-    // this.gateway.emitToRoom(payload.roomId, 'message:deleted', { messageId: payload.messageId, roomId: payload.roomId });
   }
 
   /**
@@ -200,9 +162,3 @@ export class MessagesKafkaController {
     });
   }
 }
-
-/**
- * A new room was created (direct or group).
- * Make all member sockets join the new Socket.IO room channel
- * so they immediately receive messages — critical for the non-creating members.
- */

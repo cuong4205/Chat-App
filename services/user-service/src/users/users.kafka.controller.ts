@@ -57,10 +57,12 @@ class UsersKafkaController {
     await this.svc.setPasswordResetToken({...d,expiry:new Date(d.expiry)}); 
     return {success:true}; 
   }
-
-  @MessagePattern(MSG_PATTERNS.USER_RESET_PASSWORD) 
-  async resetPw(@Payload() d:any) { 
-    return this.svc.sanitize(await this.svc.resetPassword(d.token,d.hashedPassword)); 
+  
+  @MessagePattern(MSG_PATTERNS.USER_RESET_PASSWORD)
+  async resetPassword(@Payload() d: any) {
+    return this.svc.sanitize(
+      await this.svc.resetPassword(d.token, d.hashedPassword),
+    );
   }
 
   @EventPattern(KAFKA_TOPICS.AUTH_PASSWORD_CHANGED) 

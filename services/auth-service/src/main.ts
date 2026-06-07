@@ -9,6 +9,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.enableCors({ origin: process.env.FRONTEND_URL || '*', credentials: true });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+
   app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.KAFKA,
     options: {
@@ -21,6 +22,7 @@ async function bootstrap() {
       producer: { allowAutoTopicCreation: true },
     },
   });
+  
   const cfg = new DocumentBuilder().setTitle('Auth Service').addBearerAuth().build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, cfg));
   await app.startAllMicroservices();

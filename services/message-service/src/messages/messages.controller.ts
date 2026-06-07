@@ -44,6 +44,7 @@ export class MessagesController {
   @Post(':roomId/read')
   @HttpCode(HttpStatus.NO_CONTENT)
   read(@Param('roomId') r: string, @Request() req: any) {
+    console.log(`Deleete`);
     return this.svc.markRead(r, req.user.id);
   }
 
