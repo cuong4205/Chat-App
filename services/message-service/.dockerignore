@@ -4,3 +4,4 @@ build
 *.log
 .git
 pnpm-debug.log
+pnpm-workspace.yaml

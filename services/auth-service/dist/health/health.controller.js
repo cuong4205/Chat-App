@@ -12,21 +12,15 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.HealthController = void 0;
 const common_1 = require("@nestjs/common");
 const terminus_1 = require("@nestjs/terminus");
-const config_1 = require("@nestjs/config");
 let HealthController = class HealthController {
-    h;
-    http;
+    health;
     mem;
-    cfg;
-    constructor(h, http, mem, cfg) {
-        this.h = h;
-        this.http = http;
+    constructor(health, mem) {
+        this.health = health;
         this.mem = mem;
-        this.cfg = cfg;
     }
     check() {
-        return this.h.check([
-            () => this.http.pingCheck('user-service', `${this.cfg.get('USER_SERVICE_URL', 'http://user-service:3002')}/health`),
+        return this.health.check([
             () => this.mem.checkHeap('heap', 256 * 1024 * 1024),
         ]);
     }
@@ -42,8 +36,6 @@ __decorate([
 exports.HealthController = HealthController = __decorate([
     (0, common_1.Controller)('health'),
     __metadata("design:paramtypes", [terminus_1.HealthCheckService,
-        terminus_1.HttpHealthIndicator,
-        terminus_1.MemoryHealthIndicator,
-        config_1.ConfigService])
+        terminus_1.MemoryHealthIndicator])
 ], HealthController);
 //# sourceMappingURL=health.controller.js.map

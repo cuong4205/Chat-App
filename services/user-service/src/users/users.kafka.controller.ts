@@ -15,6 +15,7 @@ class UsersKafkaController {
     const u = await this.svc.findById(d.id); 
     return u ? this.svc.sanitize(u):null; 
   }
+  
   @MessagePattern(MSG_PATTERNS.USER_FIND_BY_EMAIL) 
   async findByEmail(@Payload() d:any) { 
     return this.svc.findByEmail(d.email); 

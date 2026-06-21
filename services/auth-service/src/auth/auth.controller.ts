@@ -30,6 +30,7 @@ export class AuthController {
   ) {
     return this.svc.register(dto);
   }
+
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { ttl: 60000, limit: 10 } })
@@ -37,6 +38,7 @@ export class AuthController {
   login(@Request() req: any) {
     return this.svc.login(req.user);
   }
+  
   @Post('logout') 
   @HttpCode(HttpStatus.OK) 
   @UseGuards(AuthGuard('jwt')) 

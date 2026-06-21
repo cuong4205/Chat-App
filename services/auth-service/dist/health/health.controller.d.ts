@@ -1,10 +1,7 @@
-import { HealthCheckService, HttpHealthIndicator, MemoryHealthIndicator } from '@nestjs/terminus';
-import { ConfigService } from '@nestjs/config';
+import { HealthCheckService, MemoryHealthIndicator } from '@nestjs/terminus';
 export declare class HealthController {
-    private h;
-    private http;
+    private health;
     private mem;
-    private cfg;
-    constructor(h: HealthCheckService, http: HttpHealthIndicator, mem: MemoryHealthIndicator, cfg: ConfigService);
+    constructor(health: HealthCheckService, mem: MemoryHealthIndicator);
     check(): Promise<import("@nestjs/terminus").HealthCheckResult>;
 }

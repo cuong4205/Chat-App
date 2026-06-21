@@ -24,6 +24,7 @@ export class MailService implements OnModuleInit {
       })
       .catch((e: any) => this.logger.warn(`SMTP not ready: ${e.message}`));
   }
+
   async send(opts: { to: string; subject: string; html: string }): Promise<void> {
     if (!this.ready) {
       this.logger.warn(`[SKIP] SMTP not ready — drop to ${opts.to}`);

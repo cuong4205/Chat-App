@@ -17,6 +17,7 @@ interface AuthState {
     password: string;
   }) => Promise<void>;
   logout: () => Promise<void>;
+  setUser: (user: User) => void;
   hydrate: () => Promise<void>;
 }
 
@@ -58,10 +59,14 @@ export const useAuthStore = create<AuthState>()(
       logout: async () => {
         try {
           await authApi.logout();
-        } catch {}
+        } catch {
+          /* ignore */
+        }
         ['accessToken', 'refreshToken', 'userId'].forEach(k => localStorage.removeItem(k));
         set({ user: null, accessToken: null, refreshToken: null });
       },
+
+      setUser: user => set({ user }),
 
       hydrate: async () => {
         const token = localStorage.getItem('accessToken');

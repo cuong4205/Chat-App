@@ -15,30 +15,30 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.RoomsController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
-const jwt_ws_guard_1 = require("../gateway/guards/jwt-ws.guard");
 const rooms_service_1 = require("./rooms.service");
-const room_dto_1 = require("./dto/room.dto");
+const jwt_ws_guard_1 = require("../gateway/guards/jwt-ws.guard");
 let RoomsController = class RoomsController {
     constructor(svc) {
         this.svc = svc;
     }
-    getAllRooms() {
-        return this.svc.getAllRoom();
-    }
     getRooms(r) {
         return this.svc.getRoomsForUser(r.user.id);
     }
-    getRoom(id, r) {
-        return this.svc.assertMember(id, r.user.id).then(() => this.svc.findByIdOrFail(id));
+    async getRoom(id, r) {
+        await this.svc.assertMember(id, r.user.id);
+        return this.svc.findByIdOrFail(id);
     }
-    createDirect(dto, r) {
-        return this.svc.getOrCreateDirect(r.user.id, dto.targetUserId);
+    getMembers(id, r) {
+        return this.svc.getMembersEnriched(id, r.user.id);
     }
-    createGroup(dto, r) {
-        return this.svc.createGroup(dto.name, dto.description, dto.memberIds, r.user.id);
+    createDirect(body, r) {
+        return this.svc.getOrCreateDirect(r.user.id, body.targetUserId);
     }
-    addMember(id, dto, r) {
-        return this.svc.addMember(id, dto.userId, r.user.id);
+    createGroup(body, r) {
+        return this.svc.createGroup(body.name, body.description, body.memberIds, r.user.id);
+    }
+    addMember(id, body, r) {
+        return this.svc.addMember(id, body.userId, r.user.id);
     }
     removeMember(id, uid, r) {
         return this.svc.removeMember(id, uid, r.user.id);
@@ -46,13 +46,8 @@ let RoomsController = class RoomsController {
 };
 exports.RoomsController = RoomsController;
 __decorate([
-    (0, common_1.Get)('all'),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", void 0)
-], RoomsController.prototype, "getAllRooms", null);
-__decorate([
     (0, common_1.Get)(),
+    (0, swagger_1.ApiOperation)({ summary: 'List all rooms for the authenticated user' }),
     __param(0, (0, common_1.Request)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -60,39 +55,53 @@ __decorate([
 ], RoomsController.prototype, "getRooms", null);
 __decorate([
     (0, common_1.Get)(':id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get a single room with member list' }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], RoomsController.prototype, "getRoom", null);
+__decorate([
+    (0, common_1.Get)(':id/members'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get enriched member list with user profiles' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
-], RoomsController.prototype, "getRoom", null);
+], RoomsController.prototype, "getMembers", null);
 __decorate([
     (0, common_1.Post)('direct'),
+    (0, swagger_1.ApiOperation)({ summary: 'Open or retrieve an existing direct conversation' }),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [room_dto_1.CreateDirectRoomDto, Object]),
+    __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", void 0)
 ], RoomsController.prototype, "createDirect", null);
 __decorate([
     (0, common_1.Post)('group'),
+    (0, swagger_1.ApiOperation)({ summary: 'Create a group room' }),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [room_dto_1.CreateGroupRoomDto, Object]),
+    __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", void 0)
 ], RoomsController.prototype, "createGroup", null);
 __decorate([
     (0, common_1.Post)(':id/members'),
+    (0, swagger_1.ApiOperation)({ summary: 'Add a member to a group room (admin only)' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, room_dto_1.AddMemberDto, Object]),
+    __metadata("design:paramtypes", [String, Object, Object]),
     __metadata("design:returntype", void 0)
 ], RoomsController.prototype, "addMember", null);
 __decorate([
     (0, common_1.Delete)(':id/members/:userId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Remove a member from a group room (admin or self)' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Param)('userId')),
     __param(2, (0, common_1.Request)()),

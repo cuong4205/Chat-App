@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const core_1 = require("@nestjs/core");
 const common_1 = require("@nestjs/common");
 const microservices_1 = require("@nestjs/microservices");
+const swagger_1 = require("@nestjs/swagger");
 const app_module_1 = require("./app.module");
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
@@ -17,6 +18,8 @@ async function bootstrap() {
             producer: { allowAutoTopicCreation: true },
         },
     });
+    const cfg = new swagger_1.DocumentBuilder().setTitle('User Service').addBearerAuth().build();
+    swagger_1.SwaggerModule.setup('api/user/docs', app, swagger_1.SwaggerModule.createDocument(app, cfg));
     await app.startAllMicroservices();
     await app.listen(process.env.PORT || 3002, '0.0.0.0');
     console.log(`User Service running on :${process.env.PORT || 3002}`);

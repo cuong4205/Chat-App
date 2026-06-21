@@ -6,16 +6,19 @@ import { KAFKA_TOPICS } from '../shared/events/kafka-topics';
 export class NotificationsKafkaController {
   private readonly logger = new Logger(NotificationsKafkaController.name);
   constructor(private svc: NotificationsService) {}
+
   @EventPattern(KAFKA_TOPICS.EMAIL_VERIFICATION)
   async onVerify(@Payload() p: any) {
     this.logger.debug(`email.verification → ${p.email}`);
     await this.svc.handleEmailVerification(p);
   }
+
   @EventPattern(KAFKA_TOPICS.EMAIL_PASSWORD_RESET)
   async onReset(@Payload() p: any) {
     this.logger.debug(`email.reset → ${p.email}`);
     await this.svc.handlePasswordReset(p);
   }
+
   @EventPattern(KAFKA_TOPICS.NOTIFY_NEW_MESSAGE)
   async onMsg(@Payload() p: any) {
     this.logger.debug(`notify.msg → ${p.recipientId}`);

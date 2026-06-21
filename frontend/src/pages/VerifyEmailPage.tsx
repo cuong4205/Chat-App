@@ -83,6 +83,8 @@ export const VerifyEmailPage: React.FC = () => {
         padding: 20,
         backgroundImage:
           'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99,102,241,0.15), transparent)',
+        overflowY: 'auto',
+        WebkitOverflowScrolling: 'touch',
       }}
     >
       <div style={{ width: '100%', maxWidth: 420, animation: 'fadeIn 0.4s ease' }}>

@@ -1,25 +1,31 @@
+import { OnModuleInit } from '@nestjs/common';
 import { Repository } from 'typeorm';
+import { ClientKafka } from '@nestjs/microservices';
 import { Room } from './entities/room.entity';
 import { RoomMember } from './entities/room-member.entity';
 import { KafkaProducerService } from '../kafka/kafka-producer.service';
 import { RedisService } from '../redis/redis.service';
-export declare class RoomsService {
+export declare const ROOMS_USER_CLIENT = "ROOMS_USER_CLIENT";
+export declare class RoomsService implements OnModuleInit {
     private roomRepo;
     private memberRepo;
     private kafka;
     private redis;
+    private userClient;
     private readonly logger;
-    constructor(roomRepo: Repository<Room>, memberRepo: Repository<RoomMember>, kafka: KafkaProducerService, redis: RedisService);
-    getAllRoom(): Promise<Room[]>;
+    constructor(roomRepo: Repository<Room>, memberRepo: Repository<RoomMember>, kafka: KafkaProducerService, redis: RedisService, userClient: ClientKafka);
+    onModuleInit(): Promise<void>;
     getOrCreateDirect(userId: string, targetUserId: string): Promise<Room>;
     createGroup(name: string, description: string | undefined, memberIds: string[], creatorId: string): Promise<Room>;
     getRoomsForUser(userId: string): Promise<Room[]>;
-    findByIdOrFail(id: string): Promise<Room>;
+    findByIdOrFail(roomId: string): Promise<Room>;
     assertMember(roomId: string, userId: string): Promise<RoomMember>;
     getMemberIds(roomId: string): Promise<string[]>;
+    getMembersEnriched(roomId: string, requesterId: string): Promise<any[]>;
     updateLastRead(roomId: string, userId: string): Promise<void>;
     addMember(roomId: string, userId: string, reqId: string): Promise<RoomMember>;
     removeMember(roomId: string, userId: string, reqId: string): Promise<void>;
     invalidateUserRoomsCache(userId: string): Promise<void>;
     invalidateRoomCache(roomId: string): Promise<void>;
+    private fetchUser;
 }

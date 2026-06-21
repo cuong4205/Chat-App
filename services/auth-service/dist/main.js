@@ -23,7 +23,7 @@ async function bootstrap() {
         },
     });
     const cfg = new swagger_1.DocumentBuilder().setTitle('Auth Service').addBearerAuth().build();
-    swagger_1.SwaggerModule.setup('api/docs', app, swagger_1.SwaggerModule.createDocument(app, cfg));
+    swagger_1.SwaggerModule.setup('api/auth/docs', app, swagger_1.SwaggerModule.createDocument(app, cfg));
     await app.startAllMicroservices();
     await app.listen(process.env.PORT || 3003, '0.0.0.0');
 }

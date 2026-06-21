@@ -1,14 +1,15 @@
 # --- Base Stage: Install pnpm once ---
-FROM node:20-alpine AS base
+FROM node:23-alpine AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@9.15.5 --activate
 WORKDIR /app
+
 
 # --- Builder Stage ---
 FROM base AS builder
 # Copy lockfile first to leverage Docker cache
-COPY pnpm-lock.yaml package.json ./
+COPY pnpm-lock.yaml package.json .npmrc ./
 # Install ALL dependencies (including devDeps for building)
 RUN pnpm install --frozen-lockfile
 
@@ -17,16 +18,18 @@ COPY . .
 RUN pnpm run build
 
 # --- Production Stage ---
-FROM node:20-alpine AS production
+FROM node:23-alpine AS production
 WORKDIR /app
 ENV NODE_ENV=production
 
 # Re-enable pnpm in the final stage
-RUN corepack enable
+RUN corepack enable && \
+  corepack prepare pnpm@9.15.5 --activate
+
 COPY pnpm-lock.yaml package.json ./
 
 # Install ONLY production dependencies
-RUN pnpm install --prod --frozen-lockfile && pnpm store prune
+RUN pnpm install --prod --frozen-lockfile  && pnpm store prune
 
 # Copy build artifacts from builder
 COPY --from=builder /app/dist ./dist

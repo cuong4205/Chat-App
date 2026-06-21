@@ -162,11 +162,11 @@ export class AuthService implements OnModuleInit {
     const [accessToken, refreshToken] = await Promise.all([
       this.jwt.signAsync(payload, {
         secret: this.config.get('JWT_SECRET'),
-        expiresIn: this.config.get('JWT_EXPIRES_IN', '15m'),
+        expiresIn: this.config.get('JWT_EXPIRES_IN'),
       }),
       this.jwt.signAsync(payload, {
         secret: this.config.get('JWT_REFRESH_SECRET'),
-        expiresIn: this.config.get('JWT_REFRESH_EXPIRES_IN', '30d'),
+        expiresIn: this.config.get('JWT_REFRESH_EXPIRES_IN'),
       }),
     ]);
     return { accessToken, refreshToken };

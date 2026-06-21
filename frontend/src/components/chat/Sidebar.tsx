@@ -1,31 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Plus, MessageSquare, Users, LogOut, X, Check } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, Plus, MessageSquare, Users, LogOut, X, Check, Settings } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useChatStore } from '../../store/chat.store';
 import { useAuthStore } from '../../store/auth.store';
+import { useUserCache } from '../../hooks/useUserCache';
 import { usersApi, roomsApi } from '../../api';
 import { Room, User } from '../../types';
-import { Avatar } from '../ui';
-import { Button, Spinner } from '../ui';
-import {
-  getRoomName,
-  getRoomAvatar,
-  formatSidebarTime,
-  truncate,
-  generateAvatarColor,
-} from '../../utils';
+import { Avatar, Spinner } from '../ui';
+import { getRoomName, getRoomAvatar, formatSidebarTime, truncate } from '../../utils';
 
-const RoomItem: React.FC<{ room: Room; active: boolean; uid: string; onSelect: () => void }> = ({
-  room,
-  active,
-  uid,
-  onSelect,
-}) => {
+// ── Room list item ─────────────────────────────────────────────────────────────
+const RoomItem: React.FC<{
+  room: Room;
+  active: boolean;
+  uid: string;
+  onSelect: () => void;
+}> = ({ room, active, uid, onSelect }) => {
   const name = getRoomName(room, uid);
   const avatar = getRoomAvatar(room, uid);
   const other = room.members.find(m => m.userId !== uid);
   const online = other?.user?.status === 'online';
   const last = (room as any).lastMessage;
+
   return (
     <button
       onClick={onSelect}
@@ -80,7 +77,12 @@ const RoomItem: React.FC<{ room: Room; active: boolean; uid: string; onSelect: (
           </span>
           {last && (
             <span
-              style={{ fontSize: 11, color: 'var(--text-muted)', flexShrink: 0, marginLeft: 8 }}
+              style={{
+                fontSize: 11,
+                color: 'var(--text-muted)',
+                flexShrink: 0,
+                marginLeft: 8,
+              }}
             >
               {formatSidebarTime(last.createdAt)}
             </span>
@@ -102,10 +104,11 @@ const RoomItem: React.FC<{ room: Room; active: boolean; uid: string; onSelect: (
   );
 };
 
-const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void }> = ({
-  onClose,
-  onCreated,
-}) => {
+// ── New conversation modal ─────────────────────────────────────────────────────
+const NewModal: React.FC<{
+  onClose: () => void;
+  onCreated: (id: string) => void;
+}> = ({ onClose, onCreated }) => {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<User[]>([]);
   const [selected, setSelected] = useState<User[]>([]);
@@ -114,6 +117,7 @@ const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void 
   const [loading, setLoading] = useState(false);
   const [searching, setSearching] = useState(false);
   const { addRoom } = useChatStore();
+
   useEffect(() => {
     if (!q.trim()) {
       setResults([]);
@@ -129,15 +133,18 @@ const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void 
     }, 300);
     return () => clearTimeout(t);
   }, [q]);
+
   const toggle = (u: User) =>
     setSelected(s => (s.find(x => x.id === u.id) ? s.filter(x => x.id !== u.id) : [...s, u]));
+
   const create = async () => {
     if (!selected.length) return;
     setLoading(true);
     try {
       let room;
-      if (selected.length === 1 && !isGroup) room = await roomsApi.createDirect(selected[0].id);
-      else {
+      if (selected.length === 1 && !isGroup) {
+        room = await roomsApi.createDirect(selected[0].id);
+      } else {
         if (!groupName.trim()) {
           toast.error('Group name required');
           return;
@@ -150,12 +157,13 @@ const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void 
       addRoom(room);
       onCreated(room.id);
       onClose();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message || 'Failed');
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to create conversation');
     } finally {
       setLoading(false);
     }
   };
+
   return (
     <div
       style={{
@@ -192,17 +200,40 @@ const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void 
             borderBottom: '1px solid var(--border)',
           }}
         >
-          <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17 }}>
+          <h2
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontWeight: 700,
+              fontSize: 17,
+            }}
+          >
             New conversation
           </h2>
           <button
             onClick={onClose}
-            style={{ color: 'var(--text-muted)', display: 'flex', padding: 4, borderRadius: 6 }}
+            style={{
+              color: 'var(--text-muted)',
+              display: 'flex',
+              padding: 4,
+              borderRadius: 6,
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+            }}
           >
             <X size={18} />
           </button>
         </div>
-        <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+        <div
+          style={{
+            padding: 24,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
+          }}
+        >
+          {/* Direct / Group toggle */}
           <div style={{ display: 'flex', gap: 8 }}>
             {[
               { l: 'Direct', v: false },
@@ -229,6 +260,7 @@ const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void 
               </button>
             ))}
           </div>
+
           {isGroup && (
             <input
               placeholder="Group name…"
@@ -247,6 +279,7 @@ const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void 
               }}
             />
           )}
+
           {selected.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {selected.map(u => (
@@ -272,6 +305,8 @@ const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void 
               ))}
             </div>
           )}
+
+          {/* Search */}
           <div style={{ position: 'relative' }}>
             <Search
               size={15}
@@ -312,6 +347,7 @@ const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void 
               </div>
             )}
           </div>
+
           <div
             style={{
               maxHeight: 200,
@@ -354,7 +390,13 @@ const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void 
                     id={u.id}
                   />
                   <div style={{ flex: 1 }}>
-                    <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
+                    <p
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: 'var(--text-primary)',
+                      }}
+                    >
                       {u.displayName || u.username}
                     </p>
                     <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>@{u.username}</p>
@@ -364,21 +406,60 @@ const NewModal: React.FC<{ onClose: () => void; onCreated: (id: string) => void 
               );
             })}
           </div>
-          <Button onClick={create} loading={loading} disabled={selected.length === 0}>
-            {isGroup ? <Users size={15} /> : <MessageSquare size={15} />}
+
+          <button
+            onClick={create}
+            disabled={selected.length === 0 || loading}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              padding: '10px 20px',
+              borderRadius: 'var(--radius)',
+              background: 'linear-gradient(135deg,var(--accent),var(--violet))',
+              color: '#fff',
+              border: 'none',
+              cursor: selected.length === 0 ? 'not-allowed' : 'pointer',
+              fontFamily: 'var(--font-display)',
+              fontWeight: 600,
+              fontSize: 14,
+              opacity: selected.length === 0 ? 0.5 : 1,
+              boxShadow: '0 0 20px var(--accent-glow)',
+            }}
+          >
+            {loading ? (
+              <Spinner size={14} color="#fff" />
+            ) : isGroup ? (
+              <Users size={15} />
+            ) : (
+              <MessageSquare size={15} />
+            )}
             {isGroup ? 'Create group' : 'Open chat'}
-          </Button>
+          </button>
         </div>
       </div>
     </div>
   );
 };
 
+// ── Sidebar
 export const Sidebar: React.FC = () => {
+  const navigate = useNavigate();
   const { rooms, activeRoomId, setActiveRoom, loadingRooms } = useChatStore();
   const { user, logout } = useAuthStore();
+  const { prefetchUsers } = useUserCache();
+
   const [search, setSearch] = useState('');
   const [showNew, setShowNew] = useState(false);
+
+  // Prefetch user profiles for all room members when rooms load
+  useEffect(() => {
+    if (!rooms.length) return;
+    const allUserIds = Array.from(new Set(rooms.flatMap(r => r.members.map(m => m.userId))));
+    prefetchUsers(allUserIds);
+  }, [rooms.length]);
+
   const filtered = rooms.filter(
     r =>
       !search ||
@@ -386,6 +467,7 @@ export const Sidebar: React.FC = () => {
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
+
   return (
     <>
       <aside
@@ -399,6 +481,7 @@ export const Sidebar: React.FC = () => {
           height: '100%',
         }}
       >
+        {/* Top bar */}
         <div
           style={{
             padding: '16px 14px',
@@ -408,7 +491,13 @@ export const Sidebar: React.FC = () => {
             gap: 12,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <Avatar
                 name={user?.displayName || user?.username || ''}
@@ -434,7 +523,7 @@ export const Sidebar: React.FC = () => {
             <div style={{ display: 'flex', gap: 4 }}>
               <button
                 onClick={() => setShowNew(true)}
-                title="New"
+                title="New conversation"
                 style={{
                   width: 32,
                   height: 32,
@@ -451,8 +540,28 @@ export const Sidebar: React.FC = () => {
                 <Plus size={16} />
               </button>
               <button
+                onClick={() => navigate('/profile')}
+                title="Profile & Settings"
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 8,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                  background: 'transparent',
+                  border: 'none',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-hover)')}
+                onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+              >
+                <Settings size={15} />
+              </button>
+              <button
                 onClick={logout}
-                title="Logout"
+                title="Log out"
                 style={{
                   width: 32,
                   height: 32,
@@ -472,6 +581,8 @@ export const Sidebar: React.FC = () => {
               </button>
             </div>
           </div>
+
+          {/* Search */}
           <div style={{ position: 'relative' }}>
             <Search
               size={14}
@@ -501,6 +612,8 @@ export const Sidebar: React.FC = () => {
             />
           </div>
         </div>
+
+        {/* Room list */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '8px 8px' }}>
           {loadingRooms ? (
             <div style={{ display: 'flex', justifyContent: 'center', padding: 32 }}>
@@ -516,12 +629,12 @@ export const Sidebar: React.FC = () => {
               }}
             >
               {search ? (
-                'No match'
+                'No conversations match'
               ) : (
                 <>
                   <MessageSquare size={28} style={{ margin: '0 auto 10px', opacity: 0.3 }} />
                   <p>No conversations yet</p>
-                  <p style={{ fontSize: 12, marginTop: 4 }}>Click + to start</p>
+                  <p style={{ fontSize: 12, marginTop: 4 }}>Click + to start chatting</p>
                 </>
               )}
             </div>
@@ -538,13 +651,9 @@ export const Sidebar: React.FC = () => {
           )}
         </div>
       </aside>
+
       {showNew && (
-        <NewModal
-          onClose={() => setShowNew(false)}
-          onCreated={id => {
-            setActiveRoom(id);
-          }}
-        />
+        <NewModal onClose={() => setShowNew(false)} onCreated={id => setActiveRoom(id)} />
       )}
     </>
   );

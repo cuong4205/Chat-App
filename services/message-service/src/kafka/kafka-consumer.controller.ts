@@ -61,7 +61,6 @@ export class MessagesKafkaController {
       `[Event] auth.session.revoked reason=${payload.reason} userId=${payload.userId}`,
     );
 
-    // Only force-disconnect on logout or admin revocation, not routine token rotation
     if (payload.reason === 'token_rotation') return;
 
     this.gateway.disconnectUser(payload.userId, payload.reason);
@@ -84,10 +83,6 @@ export class MessagesKafkaController {
     });
   }
 
-  /**
-   * A member left or was removed from a group room.
-   * Remove them from the Socket.IO room channel and notify remaining members.
-   */
   @EventPattern(KAFKA_TOPICS.ROOM_MEMBER_LEFT)
   async onMemberLeft(@Payload() payload: { roomId: string; userId: string; leftAt: string }) {
     this.logger.debug(`[Event] room.member.left roomId=${payload.roomId} userId=${payload.userId}`);

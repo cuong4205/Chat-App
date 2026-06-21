@@ -30,6 +30,7 @@ interface ChatState {
   addRoom: (room: Room) => void;
   updateRoomLastMsg: (msg: Message) => void;
   updateRoomMember: (userId: string, changes: any) => void;
+
   removeMemberLocal: (roomId: string, userId: string) => void;
 }
 
@@ -131,6 +132,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
         .map(r => (r.id === msg.roomId ? { ...r, lastMessage: msg, updatedAt: msg.createdAt } : r))
         .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()),
     })),
+
   updateRoomMember: (userId, changes) =>
     set(s => ({
       rooms: s.rooms.map(r => ({

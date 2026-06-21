@@ -68,12 +68,9 @@ export const ProfilePage: React.FC = () => {
 
   const onSaveProfile = async (data: any) => {
     try {
-      await usersApi.update({
-        id: user!.id,
-        dto: {
-          displayName: data.displayName,
-          avatarUrl: data.avatarUrl || undefined,
-        },
+      await usersApi.update(user!.id, {
+        displayName: data.displayName,
+        avatarUrl: data.avatarUrl || undefined,
       });
       setProfileSaved(true);
       toast.success('Profile updated!');
@@ -115,6 +112,8 @@ export const ProfilePage: React.FC = () => {
         padding: '32px 20px',
         backgroundImage:
           'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(99,102,241,0.1), transparent)',
+        overflowY: 'auto',
+        WebkitOverflowScrolling: 'touch',
       }}
     >
       <div style={{ maxWidth: 560, margin: '0 auto', animation: 'fadeIn 0.3s ease' }}>

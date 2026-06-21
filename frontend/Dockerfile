@@ -1,15 +1,15 @@
 # --- Stage 1: Build Stage ---
-FROM node:20-alpine AS builder
+FROM node:23-alpine AS builder
 
 # Enable pnpm via Corepack
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@9.15.5 --activate
 
 WORKDIR /app
 
 # Copy lockfile and package.json first for better caching
-COPY pnpm-lock.yaml package.json ./
+COPY pnpm-lock.yaml package.json .npmrc ./
 
 # Install dependencies (use --frozen-lockfile for CI-like consistency)
 RUN pnpm install --frozen-lockfile
@@ -32,10 +32,10 @@ RUN echo $'server { \n\
   index index.html; \n\
   location / { try_files $uri $uri/ /index.html; } \n\
   location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff2?)$ { \n\
-    expires 1y; \n\
-    add_header Cache-Control "public,immutable"; \n\
+  expires 1y; \n\
+  add_header Cache-Control "public,immutable"; \n\
   } \n\
-}' > /etc/nginx/conf.d/default.conf
+  }' > /etc/nginx/conf.d/default.conf
 
 EXPOSE 3000
 

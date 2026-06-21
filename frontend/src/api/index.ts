@@ -61,31 +61,26 @@ export default api;
 export const authApi = {
   register: (d: { email: string; username: string; displayName: string; password: string }) =>
     api.post('/auth/register', d).then(r => r.data),
-
   login: (d: { email: string; password: string }) => api.post('/auth/login', d).then(r => r.data),
-
   logout: () => api.post('/auth/logout').then(r => r.data),
-
   me: () => api.get('/auth/me').then(r => r.data),
-
   forgotPassword: (email: string) => api.post('/auth/forgot-password', { email }).then(r => r.data),
-
   resetPassword: (token: string, newPassword: string) =>
     api.post('/auth/reset-password', { token, newPassword }).then(r => r.data),
-
   verifyEmail: (token: string) => api.get(`/auth/verify-email?token=${token}`).then(r => r.data),
 };
 
 export const usersApi = {
-  search: (q: string) => api.get(`/user/search?q=${encodeURIComponent(q)}`).then(r => r.data),
-  getById: (id: string) => api.get(`/user/${id}`).then(r => r.data),
-  update: (data: { id: string; dto: { displayName: string; avatarUrl: string } }) =>
-    api.put('/user/me', data).then(r => r.data),
+  search: (q: string) => api.get(`/users/search?q=${encodeURIComponent(q)}`).then(r => r.data),
+  getById: (id: string) => api.get(`/users/${id}`).then(r => r.data),
+  update: (id: string, data: { displayName?: string; avatarUrl?: string }) =>
+    api.patch(`/users/${id}`, data).then(r => r.data),
 };
 
 export const roomsApi = {
   list: () => api.get('/rooms').then(r => r.data),
   get: (id: string) => api.get(`/rooms/${id}`).then(r => r.data),
+  getMembers: (roomId: string) => api.get(`/rooms/${roomId}/members`).then(r => r.data),
   createDirect: (targetUserId: string) =>
     api.post('/rooms/direct', { targetUserId }).then(r => r.data),
   createGroup: (name: string, memberIds: string[]) =>

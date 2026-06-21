@@ -41,5 +41,10 @@
     "@types/uuid": "^9.0.8",
     "prettier": "^3.8.3",
     "typescript": "^5.3.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@nestjs/core"
+    ]
   }
 }

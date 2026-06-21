@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -16,6 +17,8 @@ async function bootstrap() {
       producer: { allowAutoTopicCreation:true },
     },
   });
+  const cfg = new DocumentBuilder().setTitle('User Service').addBearerAuth().build();
+  SwaggerModule.setup('api/user/docs', app, SwaggerModule.createDocument(app, cfg));
   await app.startAllMicroservices();
   await app.listen(process.env.PORT||3002, '0.0.0.0');
   console.log(`User Service running on :${process.env.PORT||3002}`);

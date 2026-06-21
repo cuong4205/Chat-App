@@ -22,9 +22,9 @@ async function bootstrap() {
       producer: { allowAutoTopicCreation: true },
     },
   });
-  
+
   const cfg = new DocumentBuilder().setTitle('Auth Service').addBearerAuth().build();
-  SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, cfg));
+  SwaggerModule.setup('api/auth/docs', app, SwaggerModule.createDocument(app, cfg));
   await app.startAllMicroservices();
   await app.listen(process.env.PORT || 3003, '0.0.0.0');
 }
