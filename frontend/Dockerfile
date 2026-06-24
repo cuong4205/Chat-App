@@ -4,6 +4,12 @@ FROM node:23-alpine AS builder
 # Enable pnpm via Corepack
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
+ARG REACT_APP_API_URL=http://localhost/api
+ARG REACT_APP_WS_URL=http://localhost
+
+ENV REACT_APP_API_URL=$REACT_APP_API_URL
+ENV REACT_APP_WS_URL=$REACT_APP_WS_URL
+
 RUN corepack enable && corepack prepare pnpm@9.15.5 --activate
 
 WORKDIR /app
@@ -41,6 +47,6 @@ EXPOSE 3000
 
 # Healthcheck using wget (standard in alpine)
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-  CMD wget -qO- http://localhost:3000 || exit 1
+  CMD wget -qO- http://127.0.0.1:3000 || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

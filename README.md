@@ -86,7 +86,6 @@ curl http://localhost/health/notifications
 - **Typing indicators**: Live "Alice is typing…" with auto-timeout
 - **Online presence**: Green dot for online users, offline detection on disconnect
 - **Search**: Find users by username or display name to start new conversations
-- **Dark theme**: Indigo/violet gradient aesthetic, custom CSS variables
 
 ---
 

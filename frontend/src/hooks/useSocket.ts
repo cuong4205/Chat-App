@@ -14,8 +14,6 @@ export function useSocket() {
   const { user, accessToken } = useAuthStore();
   const store = useChatStore();
 
-  // Stable ref so handlers always call the latest store actions
-  // without needing to re-register on every render
   const storeRef = useRef(store);
   useEffect(() => {
     storeRef.current = store;

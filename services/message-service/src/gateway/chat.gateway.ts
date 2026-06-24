@@ -30,7 +30,11 @@ interface AuthSocket extends Socket {
 @WebSocketGateway({
   namespace: '/ws',
   path: '/socket.io',
-  cors: { origin: process.env.FRONTEND_URL || '*', credentials: true },
+  cors: {
+    origin: (_origin: string, callback: Function) => callback(null, true),
+    credentials: true,
+    methods: ['GET', 'POST'],
+  },
   transports: ['websocket', 'polling'],
 })
 export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
@@ -44,7 +48,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     private msgs: MessagesService,
     private rooms: RoomsService,
     private redis: RedisService,
-  ) {}
+  ) { }
 
   async afterInit(server: Server) {
     if (this.redis.isConnected()) {

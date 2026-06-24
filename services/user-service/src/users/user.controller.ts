@@ -1,38 +1,42 @@
 import {
   Controller,
-  Post,
   Get,
+  Patch,
   Body,
-  UseGuards,
-  Request,
-  HttpCode,
-  HttpStatus,
+  Param,
   Query,
   NotFoundException,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { UsersService } from './users.service';
+import { UpdateUserDto } from './dto/user.dto';
 
-@ApiTags('user')
-@Controller('user')
+@ApiTags('users')
+@Controller('users')
 export class UserController {
-  constructor(private readonly svc: UsersService) {}
+  constructor(private readonly svc: UsersService) { }
 
   @Get('find')
   async findByEmail(@Query('email') email: string) {
     const user = await this.svc.findByEmail(email);
-    if(!user) throw new NotFoundException("No user with that email");
-    console.log('Dữ liệu log được:', user);    
-    return {...user};
+    if (!user) throw new NotFoundException('No user with that email');
+    return { ...user };
   }
 
   @Get('search')
   async search(@Query('q') query: string) {
     const users = await this.svc.search(query);
-    if (users.length === 0) {
-      console.log('No users found for query: ', query);
-      return null;
-    }
-    return users;
+    return users.length === 0 ? null : users;
+  }
+
+  @Get(':id')
+  async getById(@Param('id') id: string) {
+    return this.svc.findByIdOrFail(id);
+  }
+
+  @Patch(':id')
+  async update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
+    return this.svc.update(id, dto);
   }
 }
+

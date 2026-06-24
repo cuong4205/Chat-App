@@ -171,6 +171,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        - REACT_APP_API_URL=${REACT_APP_API_URL}
+        - REACT_APP_WS_URL=${REACT_APP_WS_URL}
     container_name: frontend-app
     restart: unless-stopped
     ports:
@@ -189,8 +192,6 @@ services:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - nginx_logs:/var/log/nginx
     depends_on:
-      frontend:
-        condition: service_healthy
       auth-service:
         condition: service_healthy
       user-service:

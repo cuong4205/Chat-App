@@ -41,6 +41,6 @@ EXPOSE 3003
 
 # Healthcheck using wget (Standard in Alpine)
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD wget -qO- http://localhost:3003/health || exit 1
+  CMD wget -qO- http://127.0.0.1:3003/api/health || exit 1
 
 CMD ["node", "dist/main"]
